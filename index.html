@@ -11,48 +11,70 @@
  .link.control{background:#6b7280}.link.warn{background:#b91c1c}
  code{background:#f3f4f6;padding:2px 5px;border-radius:4px;word-break:break-all;font-size:12px}
  .note{background:#fffbeb;border:1px solid #fcd34d;padding:10px 12px;border-radius:8px;font-size:14px}
+ input{font-size:16px;padding:10px;width:45%;margin:4px 6px 4px 0;border:1px solid #bbb;border-radius:8px}
  ol{padding-left:20px} .small{font-size:13px;color:#444}
 </style>
 </head>
 <body>
 <h1>Deep-link test &mdash; kDrive (A1) &amp; kMeet (A2)</h1>
-<p class="note">Hanya untuk perangkat &amp; akun milik sendiri. Pakai <b>akun uji</b>, bukan akun berisi file penting.</p>
+<p class="note">Hanya untuk perangkat &amp; akun milik sendiri. Pakai <b>akun uji</b>.</p>
 
-<h2>A1 &mdash; kDrive: uji 4 langkah (urut dari atas ke bawah)</h2>
-<p class="small">Prasyarat: app kDrive <b>sudah login</b>. Setelah tiap langkah, catat: app masuk normal / nyangkut, dan akun masih login atau logout.</p>
+<h2>A1 &mdash; kDrive</h2>
+<p class="small">Isi <b>driveId</b> (dan folderId) milikmu. Caranya: login ke <code>kdrive.infomaniak.com</code> di browser,
+lalu lihat URL-nya &mdash; bentuknya <code>/app/drive/&lt;driveId&gt;/files/&lt;folderId&gt;</code>. Angka itulah yang dipakai.</p>
 
-<a class="link control" href="intent://launch#Intent;package=com.infomaniak.drive;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end">
-  1) BASELINE &mdash; buka app normal (harus masuk, tetap login)
-</a>
+<div>
+ <input id="driveId" inputmode="numeric" placeholder="driveId (mis. 123456)">
+ <input id="folderId" inputmode="numeric" placeholder="folderId ( boleh sama )">
+</div>
 
-<a class="link control" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;end">
-  2) CONTROL &mdash; link tanpa extra (harus TIDAK logout)
-</a>
+<p class="small"><b>Format yang benar</b> (dari source app): <code>app/drive/&lt;driveId&gt;/&lt;role&gt;[/&lt;props&gt;]</code>,
+role = <code>[a-z-]+</code> &rarr; mis. <code>files</code>. Tanpa id asli, app akan berhenti di splash karena
+mengecek akses ke drive/file yang tidak ada.</p>
 
-<a class="link control" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;B.logout_current_user_tag=false;end">
-  3) TEST-A &mdash; extra ada, nilainya FALSE (harus TIDAK logout)
-</a>
+<a id="l1" class="link control" href="#">1) CONTROL &mdash; deeplink valid, tanpa extra (harus TIDAK logout)</a>
+<a id="l2" class="link control" href="#">2) TEST-A &mdash; extra ada, nilai FALSE (harus TIDAK logout)</a>
+<a id="l3" class="link warn" href="#">3) TEST-B &mdash; extra ada, nilai TRUE (kalau bug: LOGOUT)</a>
 
-<a class="link warn" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;B.logout_current_user_tag=true;end">
-  4) TEST-B &mdash; extra ada, nilainya TRUE (kalau bug: LOGOUT)
-</a>
+<p class="small" id="status">Isi driveId dulu untuk mengaktifkan link.</p>
 
-<p class="small">Kalau TEST-A (false) tidak logout tetapi TEST-B (true) logout, itu bukti paling kuat: yang menentukan adalah <b>nilai extra</b>, bukan sekadar dibuka lewat intent.</p>
-
-<h2>A2 &mdash; kMeet: host deep-link</h2>
+<h2>A2 &mdash; kMeet</h2>
 <p class="small">Nama room jangan berpola kode room (<code>123-4567-890</code> / 10 digit).</p>
-
 <a class="link control" href="kmeet://kmeet.infomaniak.com/testroom">CONTROL &mdash; kmeet://kmeet.infomaniak.com/testroom</a>
 <a class="link warn" href="kmeet://evil.example/testroom">TEST &mdash; kmeet://evil.example/testroom (host asing)</a>
-
-<p class="small">Bukti kuat A2: ganti <code>evil.example</code> dengan host milik sendiri yang mencatat request (cloudflared/ngrok + python -m http.server), lalu lihat log <code>GET /config.js</code> dsb.</p>
+<p class="small">Bukti kuat A2: ganti <code>evil.example</code> dengan host sendiri yang mencatat request (cloudflared/ngrok + python -m http.server), lalu cek log.</p>
 
 <h2>Cara pakai</h2>
 <ol>
- <li>Buka halaman ini di <b>Chrome</b> pada HP yang punya kDrive &amp; kMeet.</li>
- <li>A1: pastikan login, lalu tap langkah 1&rarr;2&rarr;3&rarr;4, catat tiap hasil.</li>
- <li>A2: tap CONTROL lalu TEST, catat hasil.</li>
- <li>Screenshot / rekam layar tiap langkah (tanpa email/token).</li>
+ <li>Buka halaman ini di Chrome pada HP yang punya kDrive &amp; kMeet.</li>
+ <li>Login dulu di app kDrive (akun uji).</li>
+ <li>Isi driveId/folderId, lalu tap 1&rarr;2&rarr;3, catat tiap hasil (masuk app / logout).</li>
+ <li>Screenshot tiap langkah (tanpa email/token).</li>
 </ol>
+
+<script>
+function build(extra) {
+  var d = document.getElementById('driveId').value.trim();
+  var f = document.getElementById('folderId').value.trim() || d;
+  if (!d) return null;
+  var path = '/app/drive/' + d + '/files/' + f;
+  var tail = '#Intent;scheme=https;package=com.infirmiak.drive;'.replace('infirmiak','infomaniak');
+  if (extra !== null) tail += 'B.logout_current_user_tag=' + extra + ';';
+  tail += 'end';
+  return 'intent://kdrive.infomaniak.com' + path + tail;
+}
+function refresh() {
+  var c = build(null), a = build('false'), b = build('true');
+  var st = document.getElementById('status');
+  if (!c) { st.textContent = 'Isi driveId dulu untuk mengaktifkan link.'; return; }
+  document.getElementById('l1').href = c;
+  document.getElementById('l2').href = a;
+  document.getElementById('l3').href = b;
+  st.textContent = 'Link aktif. Path: ' + c.split('#')[0];
+}
+document.getElementById('driveId').addEventListener('input', refresh);
+document.getElementById('folderId').addEventListener('input', refresh);
+refresh();
+</script>
 </body>
 </html>
