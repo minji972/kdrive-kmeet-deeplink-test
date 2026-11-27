@@ -17,13 +17,13 @@
 </head>
 <body>
 <h1>Deep-link test &mdash; kDrive (A1) &amp; kMeet (A2)</h1>
-<p class="note">Hanya untuk perangkat &amp; akun milik sendiri. Pakai <b>akun uji</b>.</p>
+<p class="note">Hanya untuk perangkat &amp; akun milik sendiri. <b>Jangan menempel URL berisi data sensitif</b> — ID akun sebaiknya tidak dipublikasikan. Pakai akun uji.</p>
 
 <h2>A1 &mdash; kDrive</h2>
-<p class="small">Tempel URL kSuite/kDrive milikmu (dari browser setelah login). Contoh bentuknya:
-<code>https://ksuite.infomaniak.com/2595695/kdrive/app/drive/5142910/files/5</code></p>
+<p class="small">Tempel URL kSuite/kDrive milikmu dari browser (setelah login). Bentuknya:
+<code>https://ksuite.infomaniak.com/&lt;tenant&gt;/kdrive/app/drive/&lt;driveId&gt;/files/&lt;id&gt;</code></p>
 
-<input id="srcUrl" placeholder="https://ksuite.infomaniak.com/.../kdrive/app/drive/<driveId>/files/<id>" value="https://ksuite.infomaniak.com/2595695/kdrive/app/drive/5142910/files/5">
+<input id="srcUrl" placeholder="https://ksuite.infomaniak.com/…/kdrive/app/drive/<driveId>/files/<id>">
 
 <p class="small" id="parsed">-</p>
 
@@ -70,7 +70,7 @@ function refresh() {
   document.getElementById('l1').href = mk(p, null);
   document.getElementById('l2').href = mk(p, 'false');
   document.getElementById('l3').href = mk(p, 'true');
-  pd.textContent = 'host=' + p.host + '  prefix=' + (p.prefix || '(kosong)') + '  driveId=' + p.driveId + '  itemId=' + p.itemId;
+  pd.textContent = 'host=' + p.host + '  driveId=' + p.driveId + '  itemId=' + p.itemId;
   st.textContent = 'Link aktif.';
 }
 document.getElementById('srcUrl').addEventListener('input', refresh);
