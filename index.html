@@ -3,36 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kDrive / kMeet deep-link test (authorized, own device &amp; own account)</title>
+<title>kDrive / kMeet deep-link test (perangkat &amp; akun sendiri)</title>
 <style>
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 18px; line-height: 1.45; max-width: 720px; }
-  h1 { font-size: 19px; } h2 { font-size: 16px; margin-top: 26px; border-top: 1px solid #ddd; padding-top: 14px; }
-  .link { display: block; padding: 14px 16px; margin: 10px 0; border-radius: 10px; text-decoration: none; font-weight: 600; color: #fff; background: #0b6bcb; }
-  .link.control { background: #6b7280; } .link.warn { background: #b91c1c; }
-  code { background: #f3f4f6; padding: 2px 5px; border-radius: 4px; word-break: break-all; font-size: 12px; }
-  .note { background: #fffbeb; border: 1px solid #fcd34d; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-  ol { padding-left: 20px; }
+ body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:18px;line-height:1.45;max-width:720px}
+ h1{font-size:19px} h2{font-size:16px;margin-top:26px;border-top:1px solid #ddd;padding-top:14px}
+ .link{display:block;padding:14px 16px;margin:10px 0;border-radius:10px;text-decoration:none;font-weight:600;color:#fff;background:#0b6bcb}
+ .link.control{background:#6b7280}.link.warn{background:#b91c1c}
+ code{background:#f3f4f6;padding:2px 5px;border-radius:4px;word-break:break-all;font-size:12px}
+ .note{background:#fffbeb;border:1px solid #fcd34d;padding:10px 12px;border-radius:8px;font-size:14px}
+ ol{padding-left:20px} .small{font-size:13px;color:#444}
 </style>
 </head>
 <body>
-<h1>Deep-link test &mdash; kDrive &amp; kMeet (device &amp; akun sendiri)</h1>
-<p class="note">Halaman ini HANYA untuk pengujian pada perangkat dan akun milik sendiri.<br>Jangan digunakan terhadap akun/pengguna lain, dan jangan dibagikan ke publik.</p>
-<h2>A1 &mdash; kDrive: extra <code>logout_current_user_tag</code> (control vs test)</h2>
-<p>Jalankan <b>control</b> dulu, lalu <b>test</b>. Amati apakah aplikasi me-logout akun.</p>
-<a class="link control" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;end">CONTROL &mdash; buka kDrive tanpa extra (harus TIDAK logout)</a>
-<a class="link warn" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;B.logout_current_user_tag=true;end">TEST &mdash; kDrive + <code>B.logout_current_user_tag=true</code> (kalau bug: logout)</a>
-<p><b>Catat:</b> apakah app logout pada TEST, dan apakah TIDAK logout pada CONTROL.</p>
-<p><b>Kalau akun ter-logout:</b> pakai akun uji &mdash; saat akun terakhir logout, cache lokal ikut dibersihkan.</p>
-<h2>A2 &mdash; kMeet: host deep-link (control vs test)</h2>
-<p>Gunakan nama room yang <b>bukan</b> kode room (jangan pola <code>123-4567-890</code>).</p>
+<h1>Deep-link test &mdash; kDrive (A1) &amp; kMeet (A2)</h1>
+<p class="note">Hanya untuk perangkat &amp; akun milik sendiri. Pakai <b>akun uji</b>, bukan akun berisi file penting.</p>
+
+<h2>A1 &mdash; kDrive: uji 4 langkah (urut dari atas ke bawah)</h2>
+<p class="small">Prasyarat: app kDrive <b>sudah login</b>. Setelah tiap langkah, catat: app masuk normal / nyangkut, dan akun masih login atau logout.</p>
+
+<a class="link control" href="intent://launch#Intent;package=com.infomaniak.drive;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end">
+  1) BASELINE &mdash; buka app normal (harus masuk, tetap login)
+</a>
+
+<a class="link control" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;end">
+  2) CONTROL &mdash; link tanpa extra (harus TIDAK logout)
+</a>
+
+<a class="link control" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;B.logout_current_user_tag=false;end">
+  3) TEST-A &mdash; extra ada, nilainya FALSE (harus TIDAK logout)
+</a>
+
+<a class="link warn" href="intent://kdrive.infomaniak.com/app/drive/1#Intent;scheme=https;package=com.infomaniak.drive;B.logout_current_user_tag=true;end">
+  4) TEST-B &mdash; extra ada, nilainya TRUE (kalau bug: LOGOUT)
+</a>
+
+<p class="small">Kalau TEST-A (false) tidak logout tetapi TEST-B (true) logout, itu bukti paling kuat: yang menentukan adalah <b>nilai extra</b>, bukan sekadar dibuka lewat intent.</p>
+
+<h2>A2 &mdash; kMeet: host deep-link</h2>
+<p class="small">Nama room jangan berpola kode room (<code>123-4567-890</code> / 10 digit).</p>
+
 <a class="link control" href="kmeet://kmeet.infomaniak.com/testroom">CONTROL &mdash; kmeet://kmeet.infomaniak.com/testroom</a>
 <a class="link warn" href="kmeet://evil.example/testroom">TEST &mdash; kmeet://evil.example/testroom (host asing)</a>
-<p><b>Catat:</b> pada TEST, apakah aplikasi menerima/memproses host <code>evil.example</code>?</p>
+
+<p class="small">Bukti kuat A2: ganti <code>evil.example</code> dengan host milik sendiri yang mencatat request (cloudflared/ngrok + python -m http.server), lalu lihat log <code>GET /config.js</code> dsb.</p>
+
 <h2>Cara pakai</h2>
 <ol>
-  <li>Buka halaman ini di <b>Chrome</b> pada HP Android yang punya kDrive + kMeet.</li>
-  <li>Tap CONTROL, catat; lalu tap TEST, catat.</li>
-  <li>Screenshot / rekam layar sebagai bukti.</li>
+ <li>Buka halaman ini di <b>Chrome</b> pada HP yang punya kDrive &amp; kMeet.</li>
+ <li>A1: pastikan login, lalu tap langkah 1&rarr;2&rarr;3&rarr;4, catat tiap hasil.</li>
+ <li>A2: tap CONTROL lalu TEST, catat hasil.</li>
+ <li>Screenshot / rekam layar tiap langkah (tanpa email/token).</li>
 </ol>
 </body>
 </html>
